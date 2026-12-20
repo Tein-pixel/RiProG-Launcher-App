@@ -483,8 +483,6 @@ class FolderManager(private val activity: MainActivity, private val settingsMana
             folder.folderItems.add(dragged)
             folder.rotation = 0f
             folder.scale = 1.0f
-            folder.tiltX = 0f
-            folder.tiltY = 0f
 
             if (folder.folderItems.size != 2) throw IllegalStateException("Invalid folder state")
 
@@ -561,8 +559,6 @@ class FolderManager(private val activity: MainActivity, private val settingsMana
                     lastItem.page = page
                     lastItem.rotation = folder.rotation
                     lastItem.scale = folder.scale
-                    lastItem.tiltX = folder.tiltX
-                    lastItem.tiltY = folder.tiltY
 
                     if (!homeItems.any { it === lastItem }) {
                         homeItems.add(lastItem)
