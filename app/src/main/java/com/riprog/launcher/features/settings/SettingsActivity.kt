@@ -8,8 +8,6 @@ import com.riprog.launcher.R
 
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
-import android.content.Context
-import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import androidx.core.content.ContextCompat
@@ -19,7 +17,6 @@ import android.text.util.Linkify
 import android.util.TypedValue
 import android.view.*
 import android.widget.*
-import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -164,14 +161,6 @@ class SettingsActivity : ComponentActivity() {
             autoDimmingBackground?.updateDimVisibility()
         }))
 
-        items.add(SettingItem(SettingType.CATEGORY, titleString = getString(R.string.category_emergency), iconRes = R.drawable.ic_emergency))
-        items.add(SettingItem(SettingType.ACTION, titleRes = R.string.setting_force_restart, summaryRes = R.string.setting_force_restart_summary, onClick = {
-            forceRestart()
-        }))
-        items.add(SettingItem(SettingType.ACTION, titleRes = R.string.setting_erase_data, summaryRes = R.string.setting_erase_data_summary, onClick = {
-            eraseData()
-        }))
-
         items.add(SettingItem(SettingType.CATEGORY, titleString = getString(R.string.category_about), iconRes = R.drawable.ic_info))
         items.add(SettingItem(SettingType.ABOUT))
 
@@ -179,7 +168,7 @@ class SettingsActivity : ComponentActivity() {
     }
 
     private enum class SettingType {
-        TITLE, CATEGORY, TOGGLE, THEME, STYLE, ABOUT, ACTION
+        TITLE, CATEGORY, TOGGLE, THEME, STYLE, ABOUT
     }
 
     private data class SettingItem(
@@ -188,10 +177,8 @@ class SettingsActivity : ComponentActivity() {
         val summaryRes: Int = 0,
         val iconRes: Int = 0,
         val titleString: String? = null,
-        val summaryString: String? = null,
         var isChecked: Boolean = false,
         val onToggle: ((Boolean) -> Unit)? = null,
-        val onClick: (() -> Unit)? = null
     )
 
     private inner class SettingsAdapter(val items: List<SettingItem>) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -284,30 +271,6 @@ class SettingsActivity : ComponentActivity() {
                     aboutContent.textSize = 14f
                     aboutContent.setPadding(0, 0, 0, dpToPx(32))
                     SimpleViewHolder(aboutContent)
-                }
-                SettingType.ACTION -> {
-                    val item = LinearLayout(context)
-                    item.orientation = LinearLayout.HORIZONTAL
-                    item.gravity = Gravity.CENTER_VERTICAL
-                    item.setPadding(dpToPx(16), dpToPx(16), dpToPx(16), dpToPx(16))
-
-                    val textLayout = LinearLayout(context)
-                    textLayout.orientation = LinearLayout.VERTICAL
-                    val textParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                    item.addView(textLayout, textParams)
-
-                    val titleView = TextView(context)
-                    titleView.textSize = 18f
-                    textLayout.addView(titleView)
-
-                    val summaryView = TextView(context)
-                    summaryView.textSize = 14f
-                    textLayout.addView(summaryView)
-
-                    val lp = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                    lp.bottomMargin = dpToPx(8)
-                    item.layoutParams = lp
-                    ActionViewHolder(item, titleView, summaryView)
                 }
             }
         }
@@ -439,31 +402,6 @@ class SettingsActivity : ComponentActivity() {
                     Linkify.addLinks(tv, Linkify.WEB_URLS)
                     tv.movementMethod = LinkMovementMethod.getInstance()
                 }
-                SettingType.ACTION -> {
-                    val h = holder as ActionViewHolder
-                    ThemeManager.applySettingItemStyle(themedContext, h.itemView as LinearLayout, settingsManager)
-                    if (item.titleRes != 0) h.title.setText(item.titleRes) else h.title.text = item.titleString
-                    h.title.setTextColor(adaptiveColor)
-                    if (item.summaryRes != 0) h.summary.setText(item.summaryRes) else h.summary.text = item.summaryString
-                    h.summary.setTextColor(dimColor)
-
-                    h.itemView.setOnClickListener {
-                        val currentTime = System.currentTimeMillis()
-                        if (currentTime - h.lastTapTime > 500) {
-                            h.tapCount = 1
-                        } else {
-                            h.tapCount++
-                        }
-                        h.lastTapTime = currentTime
-
-                        if (h.tapCount == 1) {
-                            Toast.makeText(this@SettingsActivity, R.string.toast_triple_tap_confirm, Toast.LENGTH_SHORT).show()
-                        } else if (h.tapCount == 3) {
-                            h.tapCount = 0
-                            item.onClick?.invoke()
-                        }
-                    }
-                }
             }
         }
     }
@@ -473,49 +411,6 @@ class SettingsActivity : ComponentActivity() {
     private class CategoryViewHolder(view: View) : RecyclerView.ViewHolder(view)
     private class ToggleViewHolder(view: View, val title: TextView, val summary: TextView, val toggle: Switch) : RecyclerView.ViewHolder(view)
     private class ThemeViewHolder(view: View, val title: TextView, val options: LinearLayout) : RecyclerView.ViewHolder(view)
-    private class ActionViewHolder(view: View, val title: TextView, val summary: TextView) : RecyclerView.ViewHolder(view) {
-        var tapCount = 0
-        var lastTapTime = 0L
-    }
-
-    private fun forceRestart() {
-        val pm = packageManager
-        val intent = pm.getLaunchIntentForPackage(packageName)
-        val mainIntent = Intent.makeRestartActivityTask(intent?.component)
-        startActivity(mainIntent)
-        Runtime.getRuntime().exit(0)
-    }
-
-    private fun eraseData() {
-        val prefs = getSharedPreferences("riprog_launcher_prefs", Context.MODE_PRIVATE)
-        prefs.edit {
-            clear()
-        }
-
-        try {
-            val awh = android.appwidget.AppWidgetHost(this, 1024)
-            awh.deleteHost()
-        } catch (ignored: Exception) {
-        }
-
-        val dataDir = java.io.File(applicationInfo.dataDir)
-        deleteRecursive(java.io.File(dataDir, "shared_prefs"))
-        deleteRecursive(java.io.File(dataDir, "files"))
-        deleteRecursive(java.io.File(dataDir, "cache"))
-        deleteRecursive(java.io.File(dataDir, "databases"))
-
-        forceRestart()
-    }
-
-    private fun deleteRecursive(fileOrDirectory: java.io.File) {
-        if (fileOrDirectory.exists()) {
-            if (fileOrDirectory.isDirectory) {
-                fileOrDirectory.listFiles()?.forEach { deleteRecursive(it) }
-            }
-            fileOrDirectory.delete()
-        }
-    }
-
     private fun dpToPx(dp: Int): Int {
         return TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_DIP, dp.toFloat(), resources.displayMetrics
