@@ -1,5 +1,10 @@
 # RiProG Launcher
 
+## v3.0.2 — Lightweight Update
+
+Focused on reducing unnecessary launcher work while keeping its core experience: home screen, app drawer and search, alphabetical index, folders, widgets, multi-page layout, freeform positioning, and Acrylic theming. Redundant wallpaper and emergency shortcuts were removed; Android remains responsible for wallpaper and app-data management.
+
+
 RiProG Launcher is a lightweight, high-performance Android launcher focused on simplicity, speed, and providing a clean, distraction-free environment for users.
 
 [![Ask DeepWiki](https://img.shields.io/badge/Ask%20DeepWiki-Open-blue?style=for-the-badge)](https://deepwiki.com/RiProG-id/RiProG-Launcher-App)
