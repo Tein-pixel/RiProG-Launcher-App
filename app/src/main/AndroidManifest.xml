@@ -31,9 +31,5 @@
             android:name=".features.settings.SettingsActivity"
             android:configChanges="uiMode"
             android:screenOrientation="portrait" />
-
-        <activity
-            android:name=".features.widgets.WidgetPickerActivity"
-            android:screenOrientation="portrait" />
     </application>
 </manifest>

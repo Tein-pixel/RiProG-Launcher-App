@@ -30,7 +30,6 @@ class HomeMenuOverlay @JvmOverloads constructor(
         fun onAddPageRight()
         fun onRemovePage()
         fun getPageCount(): Int
-        fun onPickWidget()
         fun onOpenSettings()
         fun dismiss()
     }
@@ -43,7 +42,7 @@ class HomeMenuOverlay @JvmOverloads constructor(
 
         if (settingsManager != null && callback != null) {
             val recyclerView = RecyclerView(context)
-            recyclerView.layoutManager = GridLayoutManager(context, 3)
+            recyclerView.layoutManager = GridLayoutManager(context, 2)
             recyclerView.setHasFixedSize(true)
             recyclerView.clipToPadding = false
             recyclerView.setPadding(dpToPx(8), dpToPx(8), dpToPx(8), dpToPx(8))
@@ -54,7 +53,6 @@ class HomeMenuOverlay @JvmOverloads constructor(
             items.add(MenuItem(R.drawable.ic_layout, context.getString(R.string.action_add_page_left)) { callback.onAddPageLeft() })
             items.add(MenuItem(R.drawable.ic_remove, context.getString(R.string.action_remove), isEnabled = callback.getPageCount() > 1) { callback.onRemovePage() })
             items.add(MenuItem(R.drawable.ic_layout, context.getString(R.string.action_add_page_right)) { callback.onAddPageRight() })
-            items.add(MenuItem(R.drawable.ic_widgets, context.getString(R.string.menu_widgets)) { callback.onPickWidget() })
             items.add(MenuItem(R.drawable.ic_settings, context.getString(R.string.menu_settings)) { callback.onOpenSettings() })
 
             recyclerView.adapter = MenuAdapter(items, settingsManager, callback)

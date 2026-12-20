@@ -1,7 +1,7 @@
 package com.riprog.launcher.data.models
 
 class HomeItem {
-    enum class Type { APP, WIDGET, CLOCK, FOLDER }
+    enum class Type { APP, CLOCK, FOLDER }
 
     var type: Type? = null
 
@@ -29,8 +29,6 @@ class HomeItem {
     var originalSpanY: Float = 1f
     var originalPage: Int = 0
 
-    var widgetId: Int = -1
-
     var rotation: Float = 0f
 
     var scale: Float = 1.0f
@@ -56,23 +54,6 @@ class HomeItem {
             item.originalRow = row
             item.originalSpanX = 1f
             item.originalSpanY = 1f
-            item.originalPage = page
-            return item
-        }
-
-        fun createWidget(widgetId: Int, col: Float, row: Float, spanX: Int, spanY: Int, page: Int): HomeItem {
-            val item = HomeItem()
-            item.type = Type.WIDGET
-            item.widgetId = widgetId
-            item.col = col
-            item.row = row
-            item.spanX = spanX.toFloat()
-            item.spanY = spanY.toFloat()
-            item.page = page
-            item.originalCol = col
-            item.originalRow = row
-            item.originalSpanX = spanX.toFloat()
-            item.originalSpanY = spanY.toFloat()
             item.originalPage = page
             return item
         }

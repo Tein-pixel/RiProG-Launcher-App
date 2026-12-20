@@ -414,8 +414,8 @@ class MainLayout @JvmOverloads constructor(
         val item = v.tag as? HomeItem
         if (isFreeform && item != null) {
             item.lastInteractionTime = System.currentTimeMillis()
-            val isWidget = item.type == HomeItem.Type.WIDGET || item.type == HomeItem.Type.CLOCK
-            v.translationZ = if (isWidget) 5f else 50f
+            val isClock = item.type == HomeItem.Type.CLOCK
+            v.translationZ = if (isClock) 5f else 50f
         } else {
             v.bringToFront()
         }
@@ -449,8 +449,8 @@ class MainLayout @JvmOverloads constructor(
             val item = v.tag as? HomeItem
             if (isFreeform && item != null) {
                 item.lastInteractionTime = System.currentTimeMillis()
-                val isWidget = item.type == HomeItem.Type.WIDGET || item.type == HomeItem.Type.CLOCK
-                v.translationZ = if (isWidget) 5f else 50f
+                val isClock = item.type == HomeItem.Type.CLOCK
+                v.translationZ = if (isClock) 5f else 50f
             }
 
             activity.homeView.handleDrag(relativeX, relativeY)
@@ -477,8 +477,8 @@ class MainLayout @JvmOverloads constructor(
                     val item = handoverDraggedView!!.tag as? HomeItem
                     if (isFreeform && item != null) {
                         item.lastInteractionTime = System.currentTimeMillis()
-                        val isWidget = item.type == HomeItem.Type.WIDGET || item.type == HomeItem.Type.CLOCK
-                        handoverDraggedView!!.translationZ = if (isWidget) 5f else 50f
+                        val isClock = item.type == HomeItem.Type.CLOCK
+                        handoverDraggedView!!.translationZ = if (isClock) 5f else 50f
                     } else {
                         handoverDraggedView!!.bringToFront()
                     }

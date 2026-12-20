@@ -1,8 +1,8 @@
 # RiProG Launcher
 
-## v3.0.2 — Lightweight Update
+## v3.0.3 — No Widgets / Performance Update
 
-Focused on reducing unnecessary launcher work while keeping its core experience: home screen, app drawer and search, alphabetical index, folders, widgets, multi-page layout, freeform positioning, and Acrylic theming. Redundant wallpaper and emergency shortcuts were removed; Android remains responsible for wallpaper and app-data management.
+Focused on reducing unnecessary launcher work while keeping its core experience: home screen, app drawer and search, alphabetical index, folders, multi-page layout, freeform positioning, and Acrylic theming. Redundant wallpaper and emergency shortcuts were removed; Android remains responsible for wallpaper and app-data management.
 
 
 RiProG Launcher is a lightweight, high-performance Android launcher focused on simplicity, speed, and providing a clean, distraction-free environment for users.
@@ -17,7 +17,7 @@ The primary goal of RiProG Launcher is to offer a streamlined mobile experience.
 - **Ultra-Lightweight**: Optimized to use minimal RAM and CPU, ensuring fast response times.
 - **Acrylic UI**: A modern, translucent design aesthetic applied across all system interfaces.
 - **Efficient App Drawer**: Organized app list with quick search and alphabetical navigation.
-- **Freeform Layout**: Break away from standard grids with precise placement of icons and widgets.
+- **Freeform Layout**: Break away from standard grids with precise placement of icons and folders.
 - **Privacy Focused**: No unnecessary tracking or bloatware.
 - **Material Design**: Seamless integration with Android's Material Design theme system.
 
@@ -29,7 +29,7 @@ The primary goal of RiProG Launcher is to offer a streamlined mobile experience.
 
 ## 📖 Usage
 - **Navigation**: Swipe up from the home screen to access the app drawer.
-- **Customization**: Long-press on any empty space on the home screen to access Wallpaper, Widgets, and Launcher Settings.
+- **Customization**: Long-press on any empty space on the home screen to access Launcher Settings and Page Management.
 - **Organization**: Drag and drop apps to move them. In Freeform mode, items can be placed anywhere.
 - **Quick Search**: Use the search bar in the app drawer to find your applications instantly.
 
