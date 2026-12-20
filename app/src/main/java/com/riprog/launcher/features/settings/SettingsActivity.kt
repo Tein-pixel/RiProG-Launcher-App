@@ -8,6 +8,7 @@ import com.riprog.launcher.R
 
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
+import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import androidx.core.content.ContextCompat
