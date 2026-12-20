@@ -474,9 +474,6 @@ class MainActivity : ComponentActivity() {
         if (packageReceiver != null) unregisterReceiver(packageReceiver)
     }
 
-        mainLayout.handleItemClick(v)
-    }
-
     fun handleAppLaunch(packageName: String) {
         val intent = packageManager.getLaunchIntentForPackage(packageName)
         if (intent != null) startActivity(intent)
