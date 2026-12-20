@@ -172,8 +172,6 @@ class TransformOverlay @JvmOverloads constructor(
         item.page = item.originalPage
         item.rotation = 0f
         item.scale = 1.0f
-        item.tiltX = 0f
-        item.tiltY = 0f
         item.visualOffsetX = -1f
         item.visualOffsetY = -1f
 
