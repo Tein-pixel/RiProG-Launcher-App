@@ -31,7 +31,6 @@ class HomeMenuOverlay @JvmOverloads constructor(
         fun onRemovePage()
         fun getPageCount(): Int
         fun onPickWidget()
-        fun onOpenWallpaper()
         fun onOpenSettings()
         fun dismiss()
     }
@@ -56,7 +55,6 @@ class HomeMenuOverlay @JvmOverloads constructor(
             items.add(MenuItem(R.drawable.ic_remove, context.getString(R.string.action_remove), isEnabled = callback.getPageCount() > 1) { callback.onRemovePage() })
             items.add(MenuItem(R.drawable.ic_layout, context.getString(R.string.action_add_page_right)) { callback.onAddPageRight() })
             items.add(MenuItem(R.drawable.ic_widgets, context.getString(R.string.menu_widgets)) { callback.onPickWidget() })
-            items.add(MenuItem(R.drawable.ic_wallpaper, context.getString(R.string.menu_wallpaper)) { callback.onOpenWallpaper() })
             items.add(MenuItem(R.drawable.ic_settings, context.getString(R.string.menu_settings)) { callback.onOpenSettings() })
 
             recyclerView.adapter = MenuAdapter(items, settingsManager, callback)
