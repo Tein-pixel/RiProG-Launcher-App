@@ -6,6 +6,8 @@ on:
       - main
       - store
 
+  workflow_dispatch:
+
   pull_request:
     branches:
       - main
