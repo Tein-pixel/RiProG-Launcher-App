@@ -143,6 +143,7 @@ class FreeformController(
         )
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private fun snapToGrid(v: View, isResize: Boolean = false): Boolean {
         val mainActivity = activity as? MainActivity ?: return false
         val homeView = mainActivity.homeView

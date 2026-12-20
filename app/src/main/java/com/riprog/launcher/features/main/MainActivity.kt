@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    lateinit var model: AppRepository
     lateinit var settingsManager: LauncherPreferences
     private var autoDimmingBackground: AutoDimmingBackground? = null
     lateinit var folderManager: FolderManager
@@ -330,6 +331,10 @@ class MainActivity : ComponentActivity() {
         }
         saveHomeState()
         homeView.refreshIcons(model, allApps)
+    }
+
+    fun handleItemClick(v: View) {
+        mainLayout.handleItemClick(v)
     }
 
     fun showAppInfo(item: HomeItem?) {

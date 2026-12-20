@@ -1030,7 +1030,6 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
         }
 
         draggingView?.let { v ->
-            val item = v.tag as? HomeItem ?: return@let
             val vBounds = ViewBoundsUtils.getVisualBounds(v)
             val midX = v.x + vBounds.centerX()
             val midY = v.y + vBounds.centerY()
