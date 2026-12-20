@@ -35,10 +35,6 @@ class HomeItem {
 
     var scale: Float = 1.0f
 
-    var tiltX: Float = 0f
-
-    var tiltY: Float = 0f
-
     var visualOffsetX: Float = -1f
     var visualOffsetY: Float = -1f
 

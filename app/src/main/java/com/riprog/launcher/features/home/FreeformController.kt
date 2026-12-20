@@ -255,8 +255,6 @@ class FreeformController(
             homeView.applyNewGridLogic(item, v, newCol, newRow, sX, sY)
             item.rotation = 0f
             item.scale = 1.0f
-            item.tiltX = 0f
-            item.tiltY = 0f
 
             homeView.pageIndicator.setCurrentPage(targetPage)
 
@@ -378,16 +376,12 @@ class FreeformController(
 
                 item.rotation = 0f
                 item.scale = 1.0f
-                item.tiltX = 0f
-                item.tiltY = 0f
             }
         }
 
         if (preferences.isFreeformHome || item.type == HomeItem.Type.FOLDER) {
             item.rotation = transformingView!!.rotation
             item.scale = transformingView!!.scaleX
-            item.tiltX = transformingView!!.rotationX
-            item.tiltY = transformingView!!.rotationY
         }
         listener.onSaveState()
     }

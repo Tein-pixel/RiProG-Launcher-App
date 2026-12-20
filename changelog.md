@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.0.2] - 2026-12-20
+
+### Lightweight and Performance
+- Removed the redundant wallpaper picker shortcut; wallpaper remains controlled by Android.
+- Removed emergency restart and erase-data controls from launcher settings.
+- Removed unused 3D tilt state while preserving 2D rotation, scaling, and freeform placement.
+- Reduced generated app icon bitmap dimensions to reduce per-icon memory use.
+- Removed forced garbage collection from memory trimming.
+- Avoided duplicate app reloads while Android replaces an installed package.
+- Reused cached Acrylic highlight geometry and reduced blur intensity to lower rendering work.
+- Limited widget preview work to one background worker and shut it down with the picker.
+- Replaced a full installed-package scan with the launchable-app inventory already loaded by the drawer.
+- Made pull-request lint and unit-test failures fail the workflow.
+
+### Preserved
+- App drawer, search, alphabetical index, folders, widgets, multi-page home, freeform layout, Acrylic theme, and light/dark modes.
+
+
 ## [3.0.1] - 2026-03-10
 
 ### New Features

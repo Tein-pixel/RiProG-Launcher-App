@@ -47,7 +47,7 @@ object ThemeUtils {
     fun applyBlurIfSupported(view: View, enabled: Boolean) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (enabled) {
-                view.setRenderEffect(RenderEffect.createBlurEffect(30f, 30f, Shader.TileMode.CLAMP))
+                view.setRenderEffect(RenderEffect.createBlurEffect(20f, 20f, Shader.TileMode.CLAMP))
             } else {
                 view.setRenderEffect(null)
             }
@@ -59,7 +59,7 @@ object ThemeUtils {
             val lp = window.attributes
             if (enabled) {
                 window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-                lp.blurBehindRadius = 60
+                lp.blurBehindRadius = 32
             } else {
                 window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
                 lp.blurBehindRadius = 0

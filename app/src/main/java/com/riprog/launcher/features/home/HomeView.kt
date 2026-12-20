@@ -413,8 +413,6 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
         view.rotation = item.rotation
         view.scaleX = item.scale
         view.scaleY = item.scale
-        view.rotationX = item.tiltX
-        view.rotationY = item.tiltY
 
         if (view is AppWidgetHostView) {
             val density = resources.displayMetrics.density
@@ -775,8 +773,6 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
             item.row = v.y / cellHeight
             item.rotation = v.rotation
             item.scale = v.scaleX
-            item.tiltX = v.rotationX
-            item.tiltY = v.rotationY
             item.lastInteractionTime = System.currentTimeMillis()
             (v.parent as? ViewGroup)?.let { refreshStackingOrder(it) }
         } else {
@@ -814,8 +810,6 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
             }
             item.rotation = 0f
             item.scale = 1.0f
-            item.tiltX = 0f
-            item.tiltY = 0f
 
             if (settingsManager.isAcrylic) {
                 val pos = getSnapPosition(item, v)
@@ -1188,8 +1182,6 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
 
                         item.rotation = 0f
                         item.scale = 1.0f
-                        item.tiltX = 0f
-                        item.tiltY = 0f
 
                         val colInt = item.col.roundToInt().toFloat()
                         val rowInt = item.row.roundToInt().toFloat()

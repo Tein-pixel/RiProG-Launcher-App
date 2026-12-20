@@ -29,7 +29,7 @@ class WidgetPickerActivity : ComponentActivity() {
     private lateinit var settingsManager: LauncherPreferences
     private lateinit var recyclerView: RecyclerView
     private lateinit var appWidgetManager: AppWidgetManager
-    private val widgetPreviewExecutor = Executors.newFixedThreadPool(4)
+    private val widgetPreviewExecutor = Executors.newSingleThreadExecutor()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,6 +86,11 @@ class WidgetPickerActivity : ComponentActivity() {
 
         loadWidgets()
         setContentView(rootContainer)
+    }
+
+    override fun onDestroy() {
+        widgetPreviewExecutor.shutdownNow()
+        super.onDestroy()
     }
 
     private fun loadWidgets() {

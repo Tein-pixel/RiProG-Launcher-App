@@ -52,14 +52,9 @@ class AppRepository(context: Context) {
     }
 
     fun onTrimMemory(level: Int) {
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
-            iconCache.trimToSize(iconCache.size() / 2)
-        }
-        if (level >= 60 ) {
-            iconCache.evictAll()
-            System.gc()
-        } else if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) {
-            iconCache.trimToSize(0)
+        when {
+            level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> iconCache.trimToSize(0)
+            level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN -> iconCache.trimToSize(iconCache.size() / 2)
         }
     }
 
@@ -204,7 +199,7 @@ class AppRepository(context: Context) {
             return drawable.bitmap
         }
 
-        val size = 192
+        val size = 144
 
         return try {
             val bitmap = createBitmap(size, size, Bitmap.Config.ARGB_8888)
