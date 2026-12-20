@@ -86,8 +86,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private val wallPaperPickerLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
-
     lateinit var model: AppRepository
     lateinit var settingsManager: LauncherPreferences
     private var autoDimmingBackground: AutoDimmingBackground? = null
@@ -396,21 +394,6 @@ class MainActivity : ComponentActivity() {
         return null
     }
 
-    private fun openWallpaperPicker() {
-        val intent = Intent(Intent.ACTION_SET_WALLPAPER)
-        try {
-            wallPaperPickerLauncher.launch(intent)
-        } catch (e: Exception) {
-            try {
-                val pickIntent = Intent(Intent.ACTION_GET_CONTENT)
-                pickIntent.type = "image/*"
-                wallPaperPickerLauncher.launch(Intent.createChooser(pickIntent, getString(R.string.title_select_wallpaper)))
-            } catch (e2: Exception) {
-                Toast.makeText(this, getString(R.string.wallpaper_picker_failed), Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
     private fun openSettings() {
         val intent = Intent(this, SettingsActivity::class.java)
         settingsLauncher.launch(intent)
@@ -437,8 +420,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun cleanupHomeItems() {
-        val pm = packageManager
-        val installedPackages = pm.getInstalledPackages(0).map { it.packageName }.toSet()
+        val availablePackages = allApps.asSequence().map { it.packageName }.toHashSet()
         val awm = AppWidgetManager.getInstance(this)
         val iterator = homeItems.iterator()
         var changed = false
@@ -449,7 +431,7 @@ class MainActivity : ComponentActivity() {
 
             when (item.type) {
                 HomeItem.Type.APP -> {
-                    if (item.packageName == null || !installedPackages.contains(item.packageName)) {
+                    if (item.packageName == null || !availablePackages.contains(item.packageName)) {
                         shouldRemove = true
                     }
                 }
@@ -464,7 +446,7 @@ class MainActivity : ComponentActivity() {
                     while (folderIterator.hasNext()) {
                         val subItem = folderIterator.next()
                         if (subItem.type == HomeItem.Type.APP) {
-                            if (subItem.packageName == null || !installedPackages.contains(subItem.packageName)) {
+                            if (subItem.packageName == null || !availablePackages.contains(subItem.packageName)) {
                                 folderIterator.remove()
                                 changed = true
                             }
@@ -728,10 +710,6 @@ class MainActivity : ComponentActivity() {
 
             override fun onPickWidget() {
                 pickWidget()
-            }
-
-            override fun onOpenWallpaper() {
-                openWallpaperPicker()
             }
 
             override fun onOpenSettings() {
