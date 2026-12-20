@@ -3,13 +3,10 @@
     <string name="drawer_hint">Swipe up to open app drawer</string>
     <string name="action_remove">Remove</string>
     <string name="app_info_failed">Could not open app info</string>
-    <string name="menu_widgets">Widgets</string>
     <string name="menu_settings">Launcher Settings</string>
-    <string name="title_pick_widget">Select Widget</string>
     <string name="action_reset">Reset</string>
     <string name="action_save">Save</string>
     <string name="action_app_info">App Info</string>
-    <string name="widget_size_format">%1$dx%2$d</string>
     <string name="title_settings">Settings</string>
     <string name="about_content">RiProG Launcher\nLightweight Android home screen.\n\nGitHub: https://github.com/RiProG-id/RiProG-Launcher-App</string>
     <string name="setting_theme_mode">Theme Mode</string>
@@ -22,9 +19,9 @@
     <string name="setting_darken_wallpaper">Dim Wallpaper</string>
     <string name="setting_darken_wallpaper_summary">Darken wallpaper in dark mode.</string>
     <string name="setting_freeform">Freeform Layout</string>
-    <string name="setting_freeform_summary">Position apps, folders, and widgets freely without grid constraints.</string>
+    <string name="setting_freeform_summary">Position apps and folders freely without grid constraints.</string>
     <string name="setting_hide_labels">Hide Labels</string>
-    <string name="setting_hide_labels_summary">Hide names for apps, folders, and widgets.</string>
+    <string name="setting_hide_labels_summary">Hide names for apps and folders.</string>
 
     <string name="category_home">Home</string>
     <string name="category_appearance">Appearance</string>

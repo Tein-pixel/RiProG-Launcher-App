@@ -1,7 +1,5 @@
 package com.riprog.launcher.features.home
 
-import android.appwidget.AppWidgetHost
-import android.appwidget.AppWidgetManager
 import android.content.Context
 import androidx.core.content.ContextCompat
 import android.graphics.Typeface
@@ -24,9 +22,7 @@ import java.util.Calendar
 class HomeItemViewFactory(
     private val context: Context,
     private val settingsManager: LauncherPreferences,
-    private val model: AppRepository,
-    private val appWidgetManager: AppWidgetManager,
-    private val appWidgetHost: AppWidgetHost
+    private val model: AppRepository
 ) {
 
     fun createAppView(item: HomeItem, allApps: List<AppItem>): View {
@@ -98,16 +94,5 @@ class HomeItemViewFactory(
         }
         tvTime.post(updateTask)
         return clockRoot
-    }
-
-    fun createWidgetView(item: HomeItem): View? {
-        val info = appWidgetManager.getAppWidgetInfo(item.widgetId) ?: return null
-        return try {
-            val hostView = appWidgetHost.createView(context, item.widgetId, info)
-            hostView.setAppWidget(item.widgetId, info)
-            hostView
-        } catch (e: Exception) {
-            null
-        }
     }
 }

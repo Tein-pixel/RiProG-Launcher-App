@@ -38,12 +38,6 @@ class LauncherPreferences(context: Context) {
             prefs.edit { putInt(KEY_COLUMNS, columns) }
         }
 
-    var widgetId: Int
-        get() = prefs.getInt(KEY_WIDGET_ID, -1)
-        set(widgetId) {
-            prefs.edit { putInt(KEY_WIDGET_ID, widgetId) }
-        }
-
     var isFreeformHome: Boolean
         get() = prefs.getBoolean(KEY_FREEFORM_HOME, false)
         set(freeform) {
@@ -149,7 +143,6 @@ class LauncherPreferences(context: Context) {
             obj.put("originalSpanX", item.originalSpanX.toDouble())
             obj.put("originalSpanY", item.originalSpanY.toDouble())
             obj.put("originalPage", item.originalPage)
-            obj.put("widgetId", item.widgetId)
             obj.put("rotation", item.rotation.toDouble())
             obj.put("scale", item.scale.toDouble())
             obj.put("visualOffsetX", item.visualOffsetX.toDouble())
@@ -230,7 +223,6 @@ class LauncherPreferences(context: Context) {
         item.originalSpanY = obj.optDouble("originalSpanY", item.spanY.toDouble()).toFloat().coerceIn(1f, 10f)
         item.originalPage = obj.optInt("originalPage", item.page).coerceAtLeast(0)
 
-        item.widgetId = obj.optInt("widgetId", -1)
         item.rotation = obj.optDouble("rotation", 0.0).toFloat()
         item.scale = obj.optDouble("scale", 1.0).toFloat()
         item.visualOffsetX = obj.optDouble("visualOffsetX", -1.0).toFloat()
@@ -247,7 +239,6 @@ class LauncherPreferences(context: Context) {
 
         return when (item.type) {
             HomeItem.Type.APP -> if (item.packageName == null) null else item
-            HomeItem.Type.WIDGET -> if (item.widgetId == -1) null else item
             HomeItem.Type.CLOCK -> item
             HomeItem.Type.FOLDER -> if (item.folderItems.isEmpty()) null else item
             null -> null
@@ -257,7 +248,6 @@ class LauncherPreferences(context: Context) {
     companion object {
         private const val PREFS_NAME = "riprog_launcher_prefs"
         private const val KEY_COLUMNS = "columns"
-        private const val KEY_WIDGET_ID = "widget_id"
         private const val KEY_USAGE_PREFIX = "usage_"
         private const val KEY_HOME_ITEMS = "home_items"
         private const val KEY_FREEFORM_HOME = "freeform_home"

@@ -16,7 +16,6 @@ import com.riprog.launcher.core.preferences.LauncherPreferences
 import com.riprog.launcher.features.folder.FolderManager
 import com.riprog.launcher.features.home.FreeformController
 import com.riprog.launcher.common.receivers.PackageReceiver
-import com.riprog.launcher.features.widgets.WidgetPickerActivity
 import com.riprog.launcher.data.repository.AppRepository
 import com.riprog.launcher.data.models.HomeItem
 import com.riprog.launcher.data.models.AppItem
@@ -25,9 +24,6 @@ import com.riprog.launcher.R
 import com.riprog.launcher.LauncherApplication
 
 import android.app.Activity
-import android.appwidget.AppWidgetHost
-import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -58,42 +54,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private val widgetPickerLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK && result.data != null) {
-            val data = result.data!!
-            val info = try {
-                androidx.core.content.IntentCompat.getParcelableExtra(data, "EXTRA_WIDGET_INFO", AppWidgetProviderInfo::class.java)
-            } catch (e: Exception) {
-                null
-            }
-            val spanX = data.getIntExtra("EXTRA_SPAN_X", 2)
-            val spanY = data.getIntExtra("EXTRA_SPAN_Y", 1)
-            if (info != null) {
-                spawnWidget(info, spanX, spanY)
-            }
-        }
-    }
-
-    private val bindWidgetLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK && result.data != null) {
-            configureWidget(result.data!!)
-        }
-    }
-
-    private val createWidgetLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK && result.data != null) {
-            createWidget(result.data!!)
-        }
-    }
-
     lateinit var model: AppRepository
     lateinit var settingsManager: LauncherPreferences
     private var autoDimmingBackground: AutoDimmingBackground? = null
     lateinit var folderManager: FolderManager
     private lateinit var folderUI: FolderViewFactory
     lateinit var freeformInteraction: FreeformController
-    private lateinit var appWidgetHost: AppWidgetHost
-    private lateinit var appWidgetManager: AppWidgetManager
     lateinit var mainLayout: MainLayout
     lateinit var homeView: HomeView
     lateinit var drawerView: DrawerView
@@ -101,8 +67,6 @@ class MainActivity : ComponentActivity() {
     private var packageReceiver: PackageReceiver? = null
     var homeItems: MutableList<HomeItem> = ArrayList()
     var allApps: List<AppItem> = ArrayList()
-    private var pendingSpanX: Int = 2
-    private var pendingSpanY: Int = 1
     private var currentDefaultPrompt: View? = null
 
     override fun attachBaseContext(newBase: Context) {
@@ -156,10 +120,6 @@ class MainActivity : ComponentActivity() {
 
         autoDimmingBackground = AutoDimmingBackground(this, mainLayout, settingsManager)
 
-        appWidgetManager = AppWidgetManager.getInstance(this)
-        appWidgetHost = AppWidgetHost(this, APPWIDGET_HOST_ID)
-        appWidgetHost.startListening()
-
         applyDynamicColors()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -176,7 +136,7 @@ class MainActivity : ComponentActivity() {
 
         folderManager = FolderManager(this, settingsManager)
         folderUI = FolderViewFactory(this, settingsManager)
-        itemViewFactory = HomeItemViewFactory(this, settingsManager, model, appWidgetManager, appWidgetHost)
+        itemViewFactory = HomeItemViewFactory(this, settingsManager, model)
         loadApps()
         registerPackageReceiver()
 
@@ -307,7 +267,6 @@ class MainActivity : ComponentActivity() {
         var view: View? = null
         when (item.type) {
             HomeItem.Type.APP -> view = itemViewFactory.createAppView(item, allApps)
-            HomeItem.Type.WIDGET -> view = itemViewFactory.createWidgetView(item)
             HomeItem.Type.CLOCK -> view = itemViewFactory.createClockView()
             HomeItem.Type.FOLDER -> view = folderUI.createFolderView(
                 item,
@@ -374,6 +333,10 @@ class MainActivity : ComponentActivity() {
         homeView.refreshIcons(model, allApps)
     }
 
+    fun handleItemClick(v: View) {
+        mainLayout.handleItemClick(v)
+    }
+
     fun showAppInfo(item: HomeItem?) {
         val packageName = item?.packageName
         if (packageName.isNullOrEmpty()) return
@@ -421,7 +384,6 @@ class MainActivity : ComponentActivity() {
 
     private fun cleanupHomeItems() {
         val availablePackages = allApps.asSequence().map { it.packageName }.toHashSet()
-        val awm = AppWidgetManager.getInstance(this)
         val iterator = homeItems.iterator()
         var changed = false
 
@@ -432,12 +394,6 @@ class MainActivity : ComponentActivity() {
             when (item.type) {
                 HomeItem.Type.APP -> {
                     if (item.packageName == null || !availablePackages.contains(item.packageName)) {
-                        shouldRemove = true
-                    }
-                }
-                HomeItem.Type.WIDGET -> {
-                    val info = if (item.widgetId != -1) awm.getAppWidgetInfo(item.widgetId) else null
-                    if (info == null) {
                         shouldRemove = true
                     }
                 }
@@ -508,14 +464,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onStart() {
-        super.onStart()
-        appWidgetHost.startListening()
-    }
-
     override fun onStop() {
         super.onStop()
-        appWidgetHost.stopListening()
         saveHomeState()
     }
 
@@ -524,127 +474,6 @@ class MainActivity : ComponentActivity() {
         if (packageReceiver != null) unregisterReceiver(packageReceiver)
     }
 
-    private fun configureWidget(data: Intent) {
-        val appWidgetId = data.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1)
-        val info = appWidgetManager.getAppWidgetInfo(appWidgetId) ?: return
-        if (info.configure != null) {
-            val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
-            intent.component = info.configure
-            intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-            createWidgetLauncher.launch(intent)
-        } else {
-            createWidget(data)
-        }
-    }
-
-    private fun createWidget(data: Intent) {
-        val appWidgetId = data.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1)
-        val info = appWidgetManager.getAppWidgetInfo(appWidgetId) ?: return
-
-        val sX = pendingSpanX.coerceAtMost(settingsManager.columns)
-        val sY = pendingSpanY.coerceAtMost(homeView.getGridRows())
-
-        var col = 0
-        var row = 0
-        var page = homeView.currentPage
-
-        if (!settingsManager.isFreeformHome) {
-            val slot = findFirstAvailableSlot(sX, sY)
-            if (slot == null) {
-                Toast.makeText(this, R.string.page_full, Toast.LENGTH_SHORT).show()
-                return
-            }
-            page = slot.first
-            row = slot.second
-            col = slot.third
-        } else {
-            col = maxOf(0, (settingsManager.columns - sX) / 2)
-            row = maxOf(0, (homeView.getGridRows() - sY) / 2)
-            if (col + sX > settingsManager.columns) col = settingsManager.columns - sX
-            if (row + sY > homeView.getGridRows()) row = homeView.getGridRows() - sY
-        }
-
-        val item = HomeItem.createWidget(appWidgetId, col.toFloat(), row.toFloat(), sX, sY, page)
-        homeItems.add(item)
-        renderHomeItem(item)
-        saveHomeState()
-        homeView.scrollToPage(page)
-        val label = info.loadLabel(packageManager)
-        Toast.makeText(this, getString(R.string.app_added_to_home, label), Toast.LENGTH_SHORT).show()
-    }
-
-    fun pickWidget() {
-        val intent = Intent(this, WidgetPickerActivity::class.java)
-        widgetPickerLauncher.launch(intent)
-    }
-
-    fun spawnWidget(info: AppWidgetProviderInfo, spanX: Int, spanY: Int) {
-        val sX = spanX.coerceAtMost(settingsManager.columns)
-        val sY = spanY.coerceAtMost(homeView.getGridRows())
-
-        pendingSpanX = sX
-        pendingSpanY = sY
-
-        val appWidgetId = appWidgetHost.allocateAppWidgetId()
-        val allowed = appWidgetManager.bindAppWidgetIdIfAllowed(appWidgetId, info.provider)
-        if (allowed) {
-            var col = 0
-            var row = 0
-            var page = homeView.currentPage
-
-            if (!settingsManager.isFreeformHome) {
-                val slot = findFirstAvailableSlot(sX, sY)
-                if (slot == null) {
-                    Toast.makeText(this, R.string.page_full, Toast.LENGTH_SHORT).show()
-                    return
-                }
-                page = slot.first
-                row = slot.second
-                col = slot.third
-            } else {
-                col = maxOf(0, (settingsManager.columns - sX) / 2)
-                row = maxOf(0, (homeView.getGridRows() - sY) / 2)
-                if (col + sX > settingsManager.columns) col = settingsManager.columns - sX
-                if (row + sY > homeView.getGridRows()) row = homeView.getGridRows() - sY
-            }
-
-            val item = HomeItem.createWidget(appWidgetId, col.toFloat(), row.toFloat(), sX, sY, page)
-            homeItems.add(item)
-            renderHomeItem(item)
-            saveHomeState()
-            homeView.scrollToPage(page)
-            val label = info.loadLabel(packageManager)
-            Toast.makeText(this, getString(R.string.app_added_to_home, label), Toast.LENGTH_SHORT).show()
-        } else {
-            val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
-            intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-            intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider)
-            bindWidgetLauncher.launch(intent)
-        }
-    }
-
-    fun startNewWidgetDrag(info: AppWidgetProviderInfo, spanX: Int, spanY: Int) {
-        val sX = spanX
-        val sY = spanY
-
-        val appWidgetId = appWidgetHost.allocateAppWidgetId()
-        val allowed = appWidgetManager.bindAppWidgetIdIfAllowed(appWidgetId, info.provider)
-        if (allowed) {
-            val item = HomeItem.createWidget(appWidgetId, 0f, 0f, sX, sY, homeView.currentPage)
-            val view = itemViewFactory.createWidgetView(item)
-            if (view != null) {
-                view.tag = item
-                mainLayout.startExternalDrag(view)
-            }
-        } else {
-            val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
-            intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-            intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, info.provider)
-            bindWidgetLauncher.launch(intent)
-        }
-    }
-
-    fun handleItemClick(v: View) {
         mainLayout.handleItemClick(v)
     }
 
@@ -706,10 +535,6 @@ class MainActivity : ComponentActivity() {
 
             override fun getPageCount(): Int {
                 return homeView.getPageCount()
-            }
-
-            override fun onPickWidget() {
-                pickWidget()
             }
 
             override fun onOpenSettings() {
@@ -834,9 +659,5 @@ class MainActivity : ComponentActivity() {
 
         homeView.scrollToPage(page)
         Toast.makeText(this, getString(R.string.app_added_to_home, app.label), Toast.LENGTH_SHORT).show()
-    }
-
-    companion object {
-        private const val APPWIDGET_HOST_ID = 1024
     }
 }

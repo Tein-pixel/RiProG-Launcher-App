@@ -5,7 +5,7 @@ import com.riprog.launcher.features.main.MainLayout
 import com.riprog.launcher.features.home.HomeView
 import com.riprog.launcher.features.main.MainActivity
 import com.riprog.launcher.core.preferences.LauncherPreferences
-import com.riprog.launcher.features.widgets.WidgetUtils
+import com.riprog.launcher.common.utils.ViewBoundsUtils
 import com.riprog.launcher.data.models.HomeItem
 
 import android.app.Activity
@@ -66,8 +66,8 @@ class FreeformController(
         rootLayout.addView(v)
 
         if (preferences.isFreeformHome) {
-            val isWidget = item?.type == HomeItem.Type.WIDGET || item?.type == HomeItem.Type.CLOCK
-            v.translationZ = if (isWidget) 5f else 50f
+            val isClock = item?.type == HomeItem.Type.CLOCK
+            v.translationZ = if (isClock) 5f else 50f
         }
 
         v.x = x
@@ -125,7 +125,7 @@ class FreeformController(
             val w = if (v.width > 0) v.width.toFloat() else if (item != null) cellWidth * item.spanX else 0f
             val h = if (v.height > 0) v.height.toFloat() else if (item != null) cellHeight * item.spanY else 0f
 
-            if (item?.type != HomeItem.Type.WIDGET && item?.type != HomeItem.Type.CLOCK) {
+            if (item?.type != HomeItem.Type.CLOCK) {
                 v.pivotX = w / 2f
                 v.pivotY = h / 2f
 
@@ -143,6 +143,7 @@ class FreeformController(
         )
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private fun snapToGrid(v: View, isResize: Boolean = false): Boolean {
         val mainActivity = activity as? MainActivity ?: return false
         val homeView = mainActivity.homeView
@@ -157,13 +158,13 @@ class FreeformController(
         val density = activity.resources.displayMetrics.density
         val horizontalPadding = (HomeView.HORIZONTAL_PADDING_DP * density).toInt().toFloat()
 
-        val vBounds = WidgetUtils.getVisualBounds(v)
+        val vBounds = ViewBoundsUtils.getVisualBounds(v)
         val midX = v.x + vBounds.centerX()
         val midY = v.y + vBounds.centerY()
 
         val otherView = (rootLayout as? MainLayout)?.findTouchedHomeItem(midX, midY, v)
         if (otherView != null) {
-            val cBounds = WidgetUtils.getVisualBounds(otherView)
+            val cBounds = ViewBoundsUtils.getVisualBounds(otherView)
             var ox = otherView.x + cBounds.left
             var oy = otherView.y + cBounds.top
             var op = otherView.parent as? View
@@ -223,24 +224,8 @@ class FreeformController(
             val sX: Int
             val sY: Int
 
-            if (item.type == HomeItem.Type.WIDGET) {
-                val newSpanX = (vBounds.width() / cellWidth).roundToInt().coerceIn(1, preferences.columns)
-                val newSpanY = (vBounds.height() / cellHeight).roundToInt().coerceIn(1, homeView.getGridRows())
-
-                if (isResize) {
-                    if (newSpanX.toFloat() == item.spanX && newSpanY.toFloat() == item.spanY) {
-
-                        homeView.updateViewPosition(item, v)
-                        return false
-                    }
-                }
-                sX = newSpanX
-                sY = newSpanY
-            } else {
-
-                sX = 1
-                sY = 1
-            }
+            sX = 1
+            sY = 1
 
             item.spanX = sX.toFloat()
             item.spanY = sY.toFloat()
@@ -352,17 +337,12 @@ class FreeformController(
                     item.lastInteractionTime = System.currentTimeMillis()
                 }
             } else {
-                val vBounds = WidgetUtils.getVisualBounds(transformingView!!)
+                val vBounds = ViewBoundsUtils.getVisualBounds(transformingView!!)
                 val sX: Int
                 val sY: Int
 
-                if (item.type == HomeItem.Type.WIDGET) {
-                    sX = (vBounds.width() / cellWidth).roundToInt().coerceIn(1, preferences.columns)
-                    sY = (vBounds.height() / cellHeight).roundToInt().coerceIn(1, homeView.getGridRows())
-                } else {
-                    sX = 1
-                    sY = 1
-                }
+                sX = 1
+                sY = 1
                 item.spanX = sX.toFloat()
                 item.spanY = sY.toFloat()
 

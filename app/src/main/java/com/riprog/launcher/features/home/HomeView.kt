@@ -7,11 +7,9 @@ import com.riprog.launcher.data.models.HomeItem
 import com.riprog.launcher.data.models.AppItem
 import com.riprog.launcher.common.utils.DisplayUtils
 import com.riprog.launcher.common.callbacks.PageActionCallback
-import com.riprog.launcher.features.widgets.WidgetUtils
+import com.riprog.launcher.common.utils.ViewBoundsUtils
 import com.riprog.launcher.R
 
-import android.appwidget.AppWidgetHostView
-import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.graphics.Color
@@ -322,24 +320,24 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
             }
         }
 
-        val widgets = children.filter {
+        val clockItems = children.filter {
             val item = it.tag as? HomeItem
-            item?.type == HomeItem.Type.WIDGET || item?.type == HomeItem.Type.CLOCK
+            item?.type == HomeItem.Type.CLOCK
         }.sortedBy { (it.tag as? HomeItem)?.lastInteractionTime ?: 0L }
 
-        val nonWidgets = children.filter {
+        val appItems = children.filter {
             val item = it.tag as? HomeItem
             item?.type == HomeItem.Type.APP || item?.type == HomeItem.Type.FOLDER
         }.sortedBy { (it.tag as? HomeItem)?.lastInteractionTime ?: 0L }
 
         var z = 1f
-        widgets.forEach {
+        clockItems.forEach {
             it.translationZ = z
             z += 0.01f
         }
 
         z = 20f
-        nonWidgets.forEach {
+        appItems.forEach {
             it.translationZ = z
             z += 0.01f
         }
@@ -383,7 +381,7 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
         if (settingsManager.isFreeformHome) {
             return Pair(item.col * cellWidth + horizontalPadding, item.row * cellHeight)
         } else {
-            val vBounds = WidgetUtils.getVisualBounds(view)
+            val vBounds = ViewBoundsUtils.getVisualBounds(view)
 
             val vCenterX = if (item.visualOffsetX >= 0) item.visualOffsetX else if (vBounds.width() > 0) vBounds.centerX() else (item.spanX * cellWidth) / 2f
             val vCenterY = if (item.visualOffsetY >= 0) item.visualOffsetY else if (vBounds.height() > 0) vBounds.centerY() else (item.spanY * cellHeight) / 2f
@@ -413,19 +411,6 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
         view.rotation = item.rotation
         view.scaleX = item.scale
         view.scaleY = item.scale
-
-        if (view is AppWidgetHostView) {
-            val density = resources.displayMetrics.density
-            val minW = (cellWidth * item.spanX / density).toInt()
-            val minH = (cellHeight * item.spanY / density).toInt()
-            val options = android.os.Bundle().apply {
-                putInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, minW)
-                putInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, minH)
-                putInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, minW)
-                putInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, minH)
-            }
-            view.updateAppWidgetOptions(options)
-        }
     }
 
     fun startDragging(v: View, x: Float, y: Float, moveView: Boolean = true) {
@@ -457,8 +442,8 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
 
             addView(v)
             if (settingsManager.isFreeformHome && item != null) {
-                val isWidget = item.type == HomeItem.Type.WIDGET || item.type == HomeItem.Type.CLOCK
-                v.translationZ = if (isWidget) 5f else 50f
+                val isClock = item.type == HomeItem.Type.CLOCK
+                v.translationZ = if (isClock) 5f else 50f
             }
 
             v.x = absX
@@ -544,7 +529,7 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
             val item = v.tag as HomeItem?
             if (item != null) {
                 val homeLoc = IntArray(2).apply { getLocationInWindow(this) }
-                val vBounds = WidgetUtils.getVisualBounds(v)
+                val vBounds = ViewBoundsUtils.getVisualBounds(v)
 
                 val midX = dropX ?: (v.x + vBounds.centerX())
                 val midY = dropY ?: (v.y + vBounds.centerY())
@@ -561,8 +546,8 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
                     val horizontalPadding = DisplayUtils.dpToPx(context, HORIZONTAL_PADDING_DP).toFloat()
                     val offsetY = recyclerView.paddingTop.toFloat()
 
-                    val sX = if (item.type == HomeItem.Type.WIDGET) (vBounds.width() / cellWidth).roundToInt().coerceAtLeast(1) else 1
-                    val sY = if (item.type == HomeItem.Type.WIDGET) (vBounds.height() / cellHeight).roundToInt().coerceAtLeast(1) else 1
+                    val sX = 1
+                    val sY = 1
 
                     item.col = ((midX - horizontalPadding - (cellWidth * sX / 2f)) / cellWidth).roundToInt()
                         .coerceIn(0, settingsManager.columns - sX).toFloat()
@@ -741,7 +726,7 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
     fun snapToGrid(item: HomeItem, v: View): Boolean {
         val cellWidth = getCellWidth()
         val cellHeight = getCellHeight()
-        val vBounds = WidgetUtils.getVisualBounds(v)
+        val vBounds = ViewBoundsUtils.getVisualBounds(v)
 
         if (context is MainActivity) {
             val activity = context as MainActivity
@@ -780,13 +765,8 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
 
             val sX: Int
             val sY: Int
-            if (item.type == HomeItem.Type.WIDGET) {
-                sX = (vBounds.width() / cellWidth).roundToInt().coerceAtLeast(1)
-                sY = (vBounds.height() / cellHeight).roundToInt().coerceAtLeast(1)
-            } else {
-                sX = 1
-                sY = 1
-            }
+            sX = 1
+            sY = 1
 
             item.visualOffsetX = vBounds.centerX()
             item.visualOffsetY = vBounds.centerY()
@@ -833,7 +813,7 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
 
     private fun getVisualArea(item: HomeItem, view: View?): Float {
         if (view != null) {
-            val bounds = WidgetUtils.getVisualBounds(view)
+            val bounds = ViewBoundsUtils.getVisualBounds(view)
             return bounds.width() * bounds.height()
         }
         val cw = getCellWidth()
@@ -842,7 +822,7 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
     }
 
     private fun getAbsoluteVisualBounds(item: HomeItem, view: View): RectF {
-        val vBounds = WidgetUtils.getVisualBounds(view)
+        val vBounds = ViewBoundsUtils.getVisualBounds(view)
         val cellWidth = getCellWidth()
         val cellHeight = getCellHeight()
         val horizontalPadding = DisplayUtils.dpToPx(context, HORIZONTAL_PADDING_DP)
@@ -908,7 +888,7 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
 
                     val otherView = findViewForItem(firstOther)
                     if (otherView != null) {
-                        val vBounds = WidgetUtils.getVisualBounds(otherView)
+                        val vBounds = ViewBoundsUtils.getVisualBounds(otherView)
                         firstOther.visualOffsetX = vBounds.centerX()
                         firstOther.visualOffsetY = vBounds.centerY()
                     }
@@ -1050,13 +1030,12 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
         }
 
         draggingView?.let { v ->
-            val item = v.tag as? HomeItem ?: return@let
-            val vBounds = WidgetUtils.getVisualBounds(v)
+            val vBounds = ViewBoundsUtils.getVisualBounds(v)
             val midX = v.x + vBounds.centerX()
             val midY = v.y + vBounds.centerY()
 
-            val sX = if (item.type == HomeItem.Type.WIDGET) (vBounds.width() / cellWidth).roundToInt().coerceAtLeast(1) else 1
-            val sY = if (item.type == HomeItem.Type.WIDGET) (vBounds.height() / cellHeight).roundToInt().coerceAtLeast(1) else 1
+            val sX = 1
+            val sY = 1
 
             val targetCol = ((midX - horizontalPadding - (cellWidth * sX / 2f)) / cellWidth).roundToInt()
                 .coerceIn(0, columns - sX)

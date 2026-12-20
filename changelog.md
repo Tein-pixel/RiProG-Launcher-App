@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.3] - 2026-12-20
+
+### Performance and Feature Reduction
+- Removed Android home-screen widget hosting, discovery, binding/configuration, previews, and the widget picker Activity.
+- Removed widget-only model fields, saved identifiers, sizing paths, and widget-specific runtime lifecycle work.
+- Kept app icons, folders, multi-page navigation, freeform positioning, Acrylic theming, and the built-in clock item.
+- Moved shared visual-bounds calculations into a general view utility so home-screen geometry remains available without widget support.
+- Legacy saved widget entries are ignored safely when loading the home screen.
+- Updated the home menu to a balanced two-column layout and incremented the app version to 3.0.3.
+
+
 ## [3.0.2] - 2026-12-20
 
 ### Lightweight and Performance
