@@ -2,14 +2,12 @@ package com.riprog.launcher.features.home
 
 import com.riprog.launcher.core.theme.ThemeUtils
 import com.riprog.launcher.core.preferences.LauncherPreferences
-import com.riprog.launcher.features.widgets.WidgetUtils
+import com.riprog.launcher.common.utils.ViewBoundsUtils
 import com.riprog.launcher.data.models.HomeItem
 import com.riprog.launcher.features.home.HomeView
 import com.riprog.launcher.features.main.MainActivity
 import com.riprog.launcher.R
 
-import android.appwidget.AppWidgetHostView
-import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -60,8 +58,6 @@ class TransformOverlay @JvmOverloads constructor(
     private var currentDry = 0f
     private var hasPassedThreshold = false
     private var activeHandle = -1
-    private var canResizeHorizontal = true
-    private var canResizeVertical = true
 
     interface OnSaveListener {
         fun onMove(x: Float, y: Float)
@@ -76,13 +72,6 @@ class TransformOverlay @JvmOverloads constructor(
     }
 
     init {
-        if (targetView is AppWidgetHostView) {
-            val info = targetView.appWidgetInfo
-            if (info != null) {
-                canResizeHorizontal = (info.resizeMode and AppWidgetProviderInfo.RESIZE_HORIZONTAL) != 0
-                canResizeVertical = (info.resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL) != 0
-            }
-        }
         setWillNotDraw(false)
         if (settingsManager != null && item != null) {
             setupButtons()
@@ -190,7 +179,6 @@ class TransformOverlay @JvmOverloads constructor(
         }
 
         val isFreeform = settingsManager.isFreeformHome
-        val isWidget = item.type == HomeItem.Type.WIDGET
         val sx = targetView.scaleX
         val sy = targetView.scaleY
         val r = if (isFreeform) targetView.rotation else 0f
@@ -223,10 +211,6 @@ class TransformOverlay @JvmOverloads constructor(
             paint.strokeWidth = dpToPx(1.2f).toFloat()
             paint.alpha = 80
 
-            if (isFreeform && isWidget) {
-                drawRect(left, top, right, bottom, paint)
-            }
-
             val hs = handleSize / 2f
 
             if (isFreeform) {
@@ -234,13 +218,6 @@ class TransformOverlay @JvmOverloads constructor(
                 drawHandle(this, right, top, hs, true, foregroundColor)
                 drawHandle(this, right, bottom, hs, true, foregroundColor)
                 drawHandle(this, left, bottom, hs, true, foregroundColor)
-            }
-
-            if (isWidget) {
-                drawHandle(this, (left + right) / 2f, top, hs, false, foregroundColor)
-                drawHandle(this, right, (top + bottom) / 2f, hs, false, foregroundColor)
-                drawHandle(this, (left + right) / 2f, bottom, hs, false, foregroundColor)
-                drawHandle(this, left, (top + bottom) / 2f, hs, false, foregroundColor)
             }
 
             if (isFreeform) {
@@ -267,7 +244,7 @@ class TransformOverlay @JvmOverloads constructor(
 
     private val contentBounds: RectF
         get() {
-            return if (targetView != null) WidgetUtils.getVisualBounds(targetView) else RectF()
+            return if (targetView != null) ViewBoundsUtils.getVisualBounds(targetView) else RectF()
         }
 
     private fun drawGridOverlay(canvas: Canvas) {
@@ -341,7 +318,7 @@ class TransformOverlay @JvmOverloads constructor(
         val density = resources.displayMetrics.density
         val horizontalPadding = HomeView.HORIZONTAL_PADDING_DP * density
 
-        val vBounds = WidgetUtils.getVisualBounds(targetView)
+        val vBounds = ViewBoundsUtils.getVisualBounds(targetView)
 
         val homeLoc = IntArray(2)
         homeView.getLocationInWindow(homeLoc)
@@ -472,7 +449,6 @@ class TransformOverlay @JvmOverloads constructor(
     private fun findHandle(tx: Float, ty: Float): Int {
         if (targetView == null || item == null || settingsManager == null) return ACTION_OUTSIDE
         val isFreeform = settingsManager.isFreeformHome
-        val isWidget = item.type == HomeItem.Type.WIDGET
         val sx = targetView.scaleX
         val sy = targetView.scaleY
         val cx = targetView.x + targetView.pivotX
@@ -497,13 +473,6 @@ class TransformOverlay @JvmOverloads constructor(
             if (dist(rx, ry, right, top) < hs) return HANDLE_TOP_RIGHT
             if (dist(rx, ry, right, bottom) < hs) return HANDLE_BOTTOM_RIGHT
             if (dist(rx, ry, left, bottom) < hs) return HANDLE_BOTTOM_LEFT
-        }
-
-        if (isWidget) {
-            if (dist(rx, ry, (left + right) / 2f, top) < hs) return HANDLE_TOP
-            if (dist(rx, ry, right, (top + bottom) / 2f) < hs) return HANDLE_RIGHT
-            if (dist(rx, ry, (left + right) / 2f, bottom) < hs) return HANDLE_BOTTOM
-            if (dist(rx, ry, left, (top + bottom) / 2f) < hs) return HANDLE_LEFT
         }
 
         return if (rx >= left && rx <= right && ry >= top && ry <= bottom) ACTION_MOVE else ACTION_OUTSIDE
