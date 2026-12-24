@@ -141,7 +141,9 @@ object IconPackManager {
                         val name = drawable.substringAfterLast('/').removePrefix("@drawable/")
                         if (name.isNotBlank()) {
                             exact[normalized.first] = name
-                            fallback.putIfAbsent(normalized.second, name)
+                            if (!fallback.containsKey(normalized.second)) {
+                                fallback[normalized.second] = name
+                            }
                         }
                     }
                 }
