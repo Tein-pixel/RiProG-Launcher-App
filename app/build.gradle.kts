@@ -9,8 +9,8 @@ android {
         applicationId = "com.riprog.launcher"
         minSdk = 23
         targetSdk = 36
-        versionCode = 303
-        versionName = "3.0.3"
+        versionCode = 304
+        versionName = "3.0.4"
     }
 
     signingConfigs {

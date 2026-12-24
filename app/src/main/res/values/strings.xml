@@ -14,6 +14,8 @@
     <string name="theme_light">Light Mode</string>
     <string name="theme_dark">Dark Mode</string>
     <string name="setting_theme_style">Theme Style</string>
+    <string name="setting_icon_pack">Icon Pack</string>
+    <string name="setting_icon_pack_default">Default icons</string>
     <string name="theme_style_standard">Standard</string>
     <string name="theme_style_acrylic">Acrylic</string>
     <string name="setting_darken_wallpaper">Dim Wallpaper</string>

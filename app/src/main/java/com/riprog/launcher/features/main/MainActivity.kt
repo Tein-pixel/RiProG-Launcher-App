@@ -68,6 +68,7 @@ class MainActivity : ComponentActivity() {
     var homeItems: MutableList<HomeItem> = ArrayList()
     var allApps: List<AppItem> = ArrayList()
     private var currentDefaultPrompt: View? = null
+    private var lastAppliedIconPackPackageName: String? = null
 
     override fun attachBaseContext(newBase: Context) {
         val sm = LauncherPreferences(newBase)
@@ -87,6 +88,8 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(w, false)
 
         model = (application as LauncherApplication).model
+        lastAppliedIconPackPackageName = settingsManager.iconPackPackageName
+        model.setIconPackPackageName(lastAppliedIconPackPackageName)
 
         mainLayout = MainLayout(this)
         homeView = HomeView(this)
@@ -312,6 +315,19 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun refreshFolderPreviews() {
+        for (page in homeView.pages) {
+            for (index in 0 until page.childCount) {
+                val view = page.getChildAt(index)
+                val item = view.tag as? HomeItem ?: continue
+                if (item.type == HomeItem.Type.FOLDER && view is ViewGroup) {
+                    val grid = findGridLayout(view)
+                    if (grid != null) refreshFolderPreview(item, grid)
+                }
+            }
+        }
+    }
+
     private fun findGridLayout(container: ViewGroup): GridLayout? {
         for (i in 0 until container.childCount) {
             val child = container.getChildAt(i)
@@ -377,6 +393,7 @@ class MainActivity : ComponentActivity() {
         model.loadApps { apps ->
             this.allApps = apps
             drawerView.setApps(apps, model)
+            drawerView.refreshIcons()
             homeView.refreshIcons(model, apps)
             cleanupHomeItems()
         }

@@ -5,8 +5,11 @@ import com.riprog.launcher.core.theme.ThemeManager
 import com.riprog.launcher.core.preferences.LauncherPreferences
 import com.riprog.launcher.features.main.AutoDimmingBackground
 import com.riprog.launcher.R
+import com.riprog.launcher.data.icons.IconPackManager
 
 import androidx.activity.ComponentActivity
+import android.app.Activity
+import android.app.AlertDialog
 import androidx.activity.enableEdgeToEdge
 import android.content.Context
 import android.graphics.Typeface
@@ -157,6 +160,7 @@ class SettingsActivity : ComponentActivity() {
         items.add(SettingItem(SettingType.CATEGORY, titleString = getString(R.string.category_appearance), iconRes = R.drawable.ic_wallpaper))
         items.add(SettingItem(SettingType.THEME))
         items.add(SettingItem(SettingType.STYLE))
+        items.add(SettingItem(SettingType.ICON_PACK))
         items.add(SettingItem(SettingType.TOGGLE, titleRes = R.string.setting_darken_wallpaper, summaryRes = R.string.setting_darken_wallpaper_summary, isChecked = settingsManager.isDarkenWallpaper, onToggle = {
             settingsManager.isDarkenWallpaper = it
             autoDimmingBackground?.updateDimVisibility()
@@ -169,7 +173,7 @@ class SettingsActivity : ComponentActivity() {
     }
 
     private enum class SettingType {
-        TITLE, CATEGORY, TOGGLE, THEME, STYLE, ABOUT
+        TITLE, CATEGORY, TOGGLE, THEME, STYLE, ICON_PACK, ABOUT
     }
 
     private data class SettingItem(
@@ -245,13 +249,19 @@ class SettingsActivity : ComponentActivity() {
                     item.layoutParams = lp
                     ToggleViewHolder(item, titleView, summaryView, toggle)
                 }
-                SettingType.THEME, SettingType.STYLE -> {
+                SettingType.THEME, SettingType.STYLE, SettingType.ICON_PACK -> {
                     val item = LinearLayout(context)
                     item.orientation = LinearLayout.VERTICAL
                     item.setPadding(dpToPx(16), dpToPx(16), dpToPx(16), dpToPx(16))
 
                     val titleView = TextView(context)
-                    titleView.setText(if (type == SettingType.THEME) R.string.setting_theme_mode else R.string.setting_theme_style)
+                    titleView.setText(
+                        when (type) {
+                            SettingType.THEME -> R.string.setting_theme_mode
+                            SettingType.STYLE -> R.string.setting_theme_style
+                            else -> R.string.setting_icon_pack
+                        }
+                    )
                     titleView.textSize = 18f
                     item.addView(titleView)
 
@@ -395,6 +405,36 @@ class SettingsActivity : ComponentActivity() {
                         option.gravity = Gravity.CENTER
                     }
                 }
+                SettingType.ICON_PACK -> {
+                    val h = holder as ThemeViewHolder
+                    ThemeManager.applySettingItemStyle(themedContext, h.itemView as LinearLayout, settingsManager)
+                    h.title.setTextColor(adaptiveColor)
+                    h.options.removeAllViews()
+
+                    val selectedPackage = settingsManager.iconPackPackageName
+                    val selectedLabel = if (selectedPackage.isNullOrEmpty()) {
+                        getString(R.string.setting_icon_pack_default)
+                    } else {
+                        IconPackManager.getInstalledIconPacks(this@SettingsActivity)
+                            .firstOrNull { it.packageName == selectedPackage }
+                            ?.label ?: getString(R.string.setting_icon_pack_default)
+                    }
+
+                    val choice = TextView(themedContext)
+                    choice.text = "$selectedLabel  ›"
+                    choice.textSize = 14f
+                    choice.setTextColor(adaptiveColor)
+                    choice.setPadding(dpToPx(12), dpToPx(8), dpToPx(12), dpToPx(8))
+                    choice.setOnClickListener { showIconPackPicker() }
+                    h.options.addView(
+                        choice,
+                        LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT
+                        )
+                    )
+                    h.itemView.setOnClickListener { showIconPackPicker() }
+                }
                 SettingType.ABOUT -> {
                     val tv = holder.itemView as TextView
                     tv.setTextColor(dimColor)
@@ -412,6 +452,31 @@ class SettingsActivity : ComponentActivity() {
     private class CategoryViewHolder(view: View) : RecyclerView.ViewHolder(view)
     private class ToggleViewHolder(view: View, val title: TextView, val summary: TextView, val toggle: Switch) : RecyclerView.ViewHolder(view)
     private class ThemeViewHolder(view: View, val title: TextView, val options: LinearLayout) : RecyclerView.ViewHolder(view)
+    private fun showIconPackPicker() {
+        val packs = IconPackManager.getInstalledIconPacks(this)
+        val entries = ArrayList<String>()
+        entries.add(getString(R.string.setting_icon_pack_default))
+        entries.addAll(packs.map { it.label })
+
+        val currentPackage = settingsManager.iconPackPackageName
+        val selectedIndex = packs.indexOfFirst { it.packageName == currentPackage }
+            .let { if (currentPackage == null || it < 0) 0 else it + 1 }
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.setting_icon_pack)
+            .setSingleChoiceItems(entries.toTypedArray(), selectedIndex) { dialog, which ->
+                val selectedPackage = packs.getOrNull(which - 1)?.packageName
+                dialog.dismiss()
+                if (settingsManager.iconPackPackageName != selectedPackage) {
+                    settingsManager.iconPackPackageName = selectedPackage
+                    setResult(Activity.RESULT_OK)
+                    finish()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     private fun dpToPx(dp: Int): Int {
         return TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_DIP, dp.toFloat(), resources.displayMetrics
