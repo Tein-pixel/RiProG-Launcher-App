@@ -71,6 +71,12 @@ class LauncherPreferences(context: Context) {
             prefs.edit { putBoolean(KEY_DARKEN_WALLPAPER, enabled) }
         }
 
+    var iconPackPackageName: String?
+        get() = prefs.getString(KEY_ICON_PACK_PACKAGE, null)
+        set(packageName) {
+            prefs.edit { putString(KEY_ICON_PACK_PACKAGE, packageName) }
+        }
+
     fun incrementUsage(packageName: String) {
         val current = prefs.getInt(KEY_USAGE_PREFIX + packageName, 0)
         prefs.edit { putInt(KEY_USAGE_PREFIX + packageName, current + 1) }
@@ -260,5 +266,6 @@ class LauncherPreferences(context: Context) {
         private const val KEY_DEFAULT_PROMPT_TIMESTAMP = "default_prompt_ts"
         private const val KEY_DEFAULT_PROMPT_COUNT = "default_prompt_count"
         private const val KEY_FIRST_RUN = "first_run_init"
+        private const val KEY_ICON_PACK_PACKAGE = "icon_pack_package"
     }
 }

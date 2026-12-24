@@ -3,6 +3,7 @@ package com.riprog.launcher.data.repository
 import com.riprog.launcher.data.local.DiskCacheManager
 
 import com.riprog.launcher.data.models.AppItem
+import com.riprog.launcher.data.icons.IconPackManager
 
 import android.content.ComponentCallbacks2
 import android.content.Context
@@ -10,7 +11,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Handler
@@ -35,6 +35,7 @@ class AppRepository(context: Context) {
     private val iconCache: LruCache<String, Bitmap>
     private val diskCache: DiskCacheManager = DiskCacheManager(context)
     private val pendingListeners: MutableMap<String, MutableList<OnIconLoadedListener>> = HashMap()
+    @Volatile private var iconPackPackageName: String? = null
 
     init {
         val maxMemory = (Runtime.getRuntime().maxMemory() / 1024).toInt()
@@ -105,64 +106,76 @@ class AppRepository(context: Context) {
         }
     }
 
-    fun loadIcon(item: AppItem, listener: OnIconLoadedListener) {
+    fun setIconPackPackageName(packageName: String?) {
+        val normalized = packageName?.trim()?.takeIf { it.isNotEmpty() }
+        if (iconPackPackageName == normalized) return
+        iconPackPackageName = normalized
+        iconCache.evictAll()
         synchronized(pendingListeners) {
-            val cached = iconCache[item.packageName]
+            pendingListeners.clear()
+        }
+        IconPackManager.clearMappingsCache()
+    }
+
+    fun getIconCacheKey(item: AppItem): String {
+        return createIconCacheKey(item, iconPackPackageName)
+    }
+
+    fun loadIcon(item: AppItem, listener: OnIconLoadedListener) {
+        val selectedPack = iconPackPackageName
+        val cacheKey = createIconCacheKey(item, selectedPack)
+        synchronized(pendingListeners) {
+            val cached = iconCache[cacheKey]
             if (cached != null) {
                 listener.onIconLoaded(cached)
                 return
             }
-
-            var listeners = pendingListeners[item.packageName]
+            val listeners = pendingListeners[cacheKey]
             if (listeners != null) {
                 listeners.add(listener)
                 return
             }
-
-            listeners = ArrayList()
-            listeners.add(listener)
-            pendingListeners[item.packageName] = listeners
+            pendingListeners[cacheKey] = arrayListOf(listener)
         }
 
         executor.execute {
-
-            var bitmap = diskCache.getBitmap(item.packageName)
-
+            var bitmap = diskCache.getBitmap(cacheKey)
             if (bitmap == null) {
                 try {
-                    val drawable = pm.getApplicationIcon(item.packageName)
-                    bitmap = drawableToBitmap(drawable)
-                    if (bitmap != null) {
-                        diskCache.saveBitmap(item.packageName, bitmap)
+                    val packedDrawable = selectedPack?.let { pack ->
+                        IconPackManager.loadIconDrawable(context, pack, item.packageName, item.className)
                     }
+                    val drawable = packedDrawable ?: pm.getApplicationIcon(item.packageName)
+                    bitmap = drawableToBitmap(drawable)
+                    if (bitmap != null) diskCache.saveBitmap(cacheKey, bitmap)
                 } catch (ignored: PackageManager.NameNotFoundException) {
+                } catch (ignored: Exception) {
                 }
             }
-
-            if (bitmap != null) {
-                iconCache.put(item.packageName, bitmap)
-            }
+            if (bitmap != null) iconCache.put(cacheKey, bitmap)
 
             val finalBitmap = bitmap
             mainHandler.post {
                 val listeners: MutableList<OnIconLoadedListener>?
                 synchronized(pendingListeners) {
-                    listeners = pendingListeners.remove(item.packageName)
+                    listeners = pendingListeners.remove(cacheKey)
                 }
-                if (listeners != null) {
-                    for (l in listeners) {
-                        l.onIconLoaded(finalBitmap)
-                    }
-                }
+                if (iconPackPackageName != selectedPack) return@post
+                listeners?.forEach { it.onIconLoaded(finalBitmap) }
             }
         }
     }
 
+    private fun createIconCacheKey(item: AppItem, selectedPack: String?): String {
+        if (selectedPack.isNullOrEmpty()) return item.packageName
+        return selectedPack + "|" + item.packageName + "/" + item.className
+    }
+
     fun invalidateIcon(packageName: String) {
-        iconCache.remove(packageName)
-        executor.execute {
-            diskCache.removeBitmap(packageName)
-        }
+        iconCache.snapshot().keys
+            .filter { it == packageName || it.contains("|$packageName/") }
+            .forEach { iconCache.remove(it) }
+        executor.execute { diskCache.removeBitmap(packageName) }
     }
 
     private fun serializeApps(apps: List<AppItem>): String {
@@ -195,19 +208,15 @@ class AppRepository(context: Context) {
 
     private fun drawableToBitmap(drawable: Drawable?): Bitmap? {
         if (drawable == null) return null
-        if (drawable is BitmapDrawable) {
-            return drawable.bitmap
-        }
-
         val size = 144
-
         return try {
             val bitmap = createBitmap(size, size, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
-            drawable.setBounds(0, 0, canvas.width, canvas.height)
-            drawable.draw(canvas)
+            val safeDrawable = drawable.mutate()
+            safeDrawable.setBounds(0, 0, canvas.width, canvas.height)
+            safeDrawable.draw(canvas)
             bitmap
-        } catch (e: OutOfMemoryError) {
+        } catch (ignored: OutOfMemoryError) {
             null
         }
     }

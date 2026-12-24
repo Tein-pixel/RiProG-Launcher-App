@@ -341,6 +341,10 @@ class DrawerView(context: Context) : FrameLayout(context) {
         }
     }
 
+    fun refreshIcons() {
+        if (filteredApps.isNotEmpty()) adapter.notifyItemRangeChanged(1, filteredApps.size)
+    }
+
     fun refreshTheme() {
         backgroundView.background = ThemeUtils.getThemedSurface(context, settingsManager, 0f)
         setupIndexBar()
@@ -473,12 +477,14 @@ class DrawerView(context: Context) : FrameLayout(context) {
                 }
 
                 appHolder.label!!.text = item.label
-                if (appHolder.icon!!.tag != item.packageName || appHolder.icon!!.drawable == null) {
-                    appHolder.icon!!.setImageBitmap(null)
-                    appHolder.icon!!.tag = item.packageName
-                    if (model != null) {
-                        model!!.loadIcon(item) { bitmap ->
-                            if (bitmap != null && item.packageName == appHolder.icon!!.tag) {
+                val iconModel = model
+                val iconTag = iconModel?.getIconCacheKey(item) ?: item.packageName
+                if (appHolder.icon!!.tag != iconTag || appHolder.icon!!.drawable == null) {
+                    appHolder.icon!!.setImageDrawable(null)
+                    appHolder.icon!!.tag = iconTag
+                    if (iconModel != null) {
+                        iconModel.loadIcon(item) { bitmap ->
+                            if (bitmap != null && iconTag == appHolder.icon!!.tag) {
                                 appHolder.icon!!.setImageBitmap(bitmap)
                             }
                         }

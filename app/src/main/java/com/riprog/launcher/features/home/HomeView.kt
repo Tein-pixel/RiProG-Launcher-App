@@ -1069,7 +1069,7 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
         return pages.size
     }
 
-    fun refreshIcons(model: AppRepository, allApps: List<AppItem>) {
+    fun refreshIcons(model: AppRepository, allApps: List<AppItem>, forceReload: Boolean = false) {
         this.model = model
         this.allApps = allApps
         val scale = settingsManager.iconScale
@@ -1106,7 +1106,8 @@ class HomeView(context: Context) : FrameLayout(context), PageActionCallback {
                         val app = appMap[item.packageName]
                         if (iv != null && app != null) {
                             val finalApp = app
-                            if (iv.drawable == null || tv?.text != finalApp.label) {
+                            if (forceReload || iv.drawable == null || tv?.text != finalApp.label) {
+                                if (forceReload) iv.setImageDrawable(null)
                                 model.loadIcon(app) { bitmap ->
                                     if (bitmap != null) {
                                         iv.setImageBitmap(bitmap)
