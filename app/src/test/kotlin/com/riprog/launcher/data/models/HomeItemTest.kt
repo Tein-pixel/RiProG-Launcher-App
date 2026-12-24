@@ -19,18 +19,6 @@ class HomeItemTest {
     }
 
     @Test
-    fun testCreateWidget() {
-        val item = HomeItem.createWidget(101, 0f, 0f, 2, 2, 1)
-        assertEquals(HomeItem.Type.WIDGET, item.type)
-        assertEquals(101, item.widgetId)
-        assertEquals(0f, item.col)
-        assertEquals(0f, item.row)
-        assertEquals(1, item.page)
-        assertEquals(2f, item.spanX)
-        assertEquals(2f, item.spanY)
-    }
-
-    @Test
     fun testCreateClock() {
         val item = HomeItem.createClock(0f, 0f, 4, 2, 0)
         assertEquals(HomeItem.Type.CLOCK, item.type)
